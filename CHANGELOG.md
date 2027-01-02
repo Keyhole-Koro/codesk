@@ -1,6 +1,6 @@
 # What changed
 
-## 1.6.0 (not yet released)
+## 1.6.0 (2027-01-03)
 
 Update the site (`pnpm run deploy`, or a push to `publish`). On each computer with an Agent Deck, say once where it is, if
 "Start in Agent Deck" is not there yet: `codesk issue deck https://deck.example.com`.
