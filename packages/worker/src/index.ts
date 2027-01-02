@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { inDeck } from "./accounts/decks.ts";
 import { pairingScreen } from "./accounts/screens/pairing.ts";
 import { PASSKEY_SCRIPT } from "./accounts/screens/passkey-form.ts";
 import { auth, invites } from "./accounts/screens/sign-in.ts";
@@ -115,6 +116,7 @@ for (const file of ASSETS) app.get(`/assets/${file.name}`, (c) => assetResponse(
 
 // Our own pages.
 app.use(pageSecurity);
+app.use(inDeck);
 app.route("/", frontScreens);
 app.route("/", frontForms);
 app.route("/", homeScreens);

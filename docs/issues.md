@@ -215,6 +215,10 @@ codesk issue deck https://deck.example.com                         # where your 
 - `codesk issue deck` is what "Start in Agent Deck" on an issue goes by: it opens `<deck>/#s=new&issue=<key>` on the
   computer you choose. Settings → Computers shows the address of each computer's Deck, and takes it off. Only you see
   these, and the way into a conversation; people you invited see the computer, the agent and the branch.
+- The Deck at that address may show this site inside itself: a page or an issue opens over the conversation there, and one
+  press leads back to it. Only you get to see it so, in a Deck that is behind https and on the same domain as the site (as
+  `deck.example.com` and `codesk.example.com`), since a browser does not say elsewhere who you are. Everybody else, and every
+  other site, is refused. Taking the address off in Settings ends it.
 - `codesk issue pulse --json` has a value `w` beside `v`: it changes when a conversation on an issue begins, ends or
   changes, and `v` does not. `codesk issue list --json` and `codesk issue show --json` have the conversations of each
   issue under `work`.

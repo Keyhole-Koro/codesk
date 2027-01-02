@@ -1,5 +1,17 @@
 # What changed
 
+## 1.6.0 (not yet released)
+
+Update the site (`pnpm run deploy`, or a push to `publish`). On each computer with an Agent Deck, say once where it is, if
+"Start in Agent Deck" is not there yet: `codesk issue deck https://deck.example.com`.
+
+### New
+
+- **Pages and issues open inside your Agent Deck.** A link in a conversation opens the site over it, and one press leads
+  back to where you were. You sign in there with your passkey, once. The Deck has to be at an address that one of your
+  computers has named, behind https and on the same domain as the site. To everybody else, and in every other site, a frame
+  stays as closed as before. See [docs/issues.md](docs/issues.md#where-an-issue-is-worked-on).
+
 ## 1.5.0 (2027-01-02)
 
 Update the site first (`pnpm run deploy`, or a push to `publish`): it adds some columns to the database. Then the command on

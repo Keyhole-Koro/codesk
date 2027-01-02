@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import playwright, { type Browser } from "playwright";
-import { env, serveSecurely, siteAt } from "../test/support/runtime.ts";
+import { env, type Instead, serveSecurely, siteAt } from "../test/support/runtime.ts";
 
 export const NOW = "codesk.example.com";
 export const BEFORE = "pages.example.com";
@@ -35,11 +35,13 @@ export interface TwoHosts {
   close(): Promise<void>;
 }
 
-/** Nothing has moved yet: the site is at BEFORE. */
-export async function openTwoHosts(): Promise<TwoHosts> {
+/** Nothing has moved yet: the site is at BEFORE. `instead` answers in its place what something else there would. */
+export async function openTwoHosts(instead?: Instead): Promise<TwoHosts> {
   env.DEV_LOGIN = "false";
-  const site = await serveSecurely(BEFORE, certificate(), ({ url }) =>
-    !hosts.isRelated && url.endsWith("/.well-known/webauthn") ? new Response(null, { status: 404 }) : undefined,
+  const site = await serveSecurely(BEFORE, certificate(), (request) =>
+    !hosts.isRelated && request.url.endsWith("/.well-known/webauthn")
+      ? new Response(null, { status: 404 })
+      : instead?.(request),
   );
   const finds = [NOW, BEFORE].map((host) => `MAP ${host}:443 127.0.0.1:${site.port}`).join(", ");
   const args = [`--host-resolver-rules=${finds}, MAP * ~NOTFOUND`, "--ignore-certificate-errors"];
