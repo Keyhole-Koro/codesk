@@ -114,7 +114,7 @@ async function listen(server: Server, at: number, host: string): Promise<Address
 }
 
 /** What answers in the place of the site, if it does. */
-type Instead = (asked: Request) => Response | undefined;
+export type Instead = (asked: Request) => Response | undefined;
 
 /** `scheme` is what the browser has asked with. */
 const answersBrowser =

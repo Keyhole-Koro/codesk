@@ -169,7 +169,7 @@ example.com なら `APP_HOST = "codesk.example.com"`。
 
 ### `/c/*` の応答ヘッダー
 
-- `Content-Security-Policy`: `sandbox …`（上記）に加えて、`default-src 'self' 'unsafe-inline' data: blob:`、script と style に許可リストの CDN（cdnjs, jsdelivr, unpkg, Google Fonts）、`connect-src 'self' <このサイト>`（と、そのページで許可したホスト）、`frame-ancestors 'self'`
+- `Content-Security-Policy`: `sandbox …`（上記）に加えて、`default-src 'self' 'unsafe-inline' data: blob:`、script と style に許可リストの CDN（cdnjs, jsdelivr, unpkg, Google Fonts）、`connect-src 'self' <このサイト>`（と、そのページで許可したホスト）、`frame-ancestors 'self'`（持ち主には、登録した Deck も。下の「Agent Deck の中に開く」）
   - `connect-src` には、このサイトのオリジンも名前で書く（2026-12-25）。Safari のエンジン（WebKit 27.2 で確かめた。26.0 は違う）は、sandbox の中のページにとっての `'self'` を自分のサイトと見なさなくなり、`fetch("data.json")` のような、ページが自分のファイルを読む通信を断る。Markdown のページ・編集画面・PDF も、文を `fetch` で読むので開けなくなっていた。スクリプト・画像・フォントなどは `'self'` のままで読める
 
 ### 外部への通信
@@ -1435,6 +1435,17 @@ UI は日本語と英語。ブラウザの言語で決まる。README と skills
 - **ログインが切れていたときも、約束できることだけを言う**。この端末に残る欄（`data-draft`: コメント、課題）は、今までどおり「書いたものはこの端末に残っています」と「ログイン」（同じタブで行って、戻ると欄に入っている）。残らない欄（設定の「どんなプロジェクトか」、名前など）は、フォームの下に「別のタブでログインしてから、もう一度送ってください」と出し、「ログイン」は別のタブで開く。書いたものは、開いたままの画面にある。前は、同じタブでログインへ行き、戻ると欄は空だった
 - 残っていること: 閉じたカードや、離れた課題に「まだ送っていない文がある」ことは、開き直すまでどこにも出ない（下書きは欄に残っている）。箇所の印に小さく出すのが次の一歩。届かなかった後に文を書き換えて送ると、別の送信として扱うので、最初のものが届いていれば 2 つになる
 
+
+### Agent Deck の中に開く（2027-01-02）
+
+会話の中のリンクから CoDesk を開くと別のタブ（iPhone では別のアプリの画面）になり、元の会話への帰り道が分からなくなる、という声から。Deck は会話の上に CoDesk を枠で重ね、上の「‹ 会話の名前」で一度に戻す。
+
+- **枠に入れてよいのは、持ち主の Deck だけ**（`accounts/decks.ts`）。端末が `codesk issue deck` で名乗った番地（`devices.deck`）のうち https のものを、`frame-ancestors` に書く。ほかのサイトには今までどおり `'none'` と `X-Frame-Options: DENY`。枠に入れられるサイトは、見えない画面を押させることができるので、招待された人には許さない。端末を外すか番地を消すと、その場で終わる
+- **番地を人に教えない。** 書くのは、枠から聞かれたとき（`Sec-Fetch-Dest: iframe`）で、持ち主がログインしているときだけ。ログイン前は誰か分からないので、聞いてきた Deck（`Referer` の origin）が登録済みのときに、その 1 つだけを書く。ログイン画面へ移す 302 は、その `Referer` を保つために `Referrer-Policy: origin` で返す
+- **ログインも枠の中でできる。** iPhone のホーム画面に置いた Deck は、Cookie の入れ物が Safari と別なので、初めは必ずログインが要る。パスキーの答えには外側の番地（`topOrigin`）が入り、持ち主の Deck のときだけ通す
+- **ページ本体（`/c/…`）も同じ。** `frame-ancestors` は外側の全部に問われるので、画面だけに許しても本文が白くなる。トークンの持ち主が持ち主本人のときだけ Deck を足す。公開リンクには足さない
+- **同じドメインの下だけ。** セッションの Cookie は `SameSite=Strict` なので、Deck と CoDesk が `deck.example.com` と `codesk.example.com` のような間柄のときだけ届く。Cookie はゆるめない
+- **Deck との話**（`ui/frame/deck.browser.ts`）: 枠が読み込まれるたびに Deck が `codesk:in-deck` と聞き、CoDesk は `codesk:at`（パス、題、枠の中で進んだ歩数）と答える。答えが無ければ、Deck は「開けなかった」と見て、タブで開く道を出す。歩数は、「‹」で一度に戻るため（歩数は Navigation API から。無いブラウザーでは 1 歩ずつ）。この Deck へのリンク（「Agent Deck で始める」、会話の名前）は新しいタブにせず、`codesk:open` で外側に渡す
 
 ### 画面を止めるページ
 

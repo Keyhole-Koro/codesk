@@ -92,7 +92,7 @@ export const SANDBOX_FLAGS =
  * for it: WebKit 26.6 and 27.2 refuse what such a page fetches from there (26.0 did not), so no Markdown page showed its
  * text, and no editor and no PDF opened. So the site stands by name beside every 'self'.
  */
-function contentSecurityPolicy(origin: string, connect: string[]): string {
+function contentSecurityPolicy(origin: string, connect: string[], around: readonly string[]): string {
   const site = `'self' ${origin}`;
   return [
     `sandbox ${SANDBOX_FLAGS}`,
@@ -104,16 +104,24 @@ function contentSecurityPolicy(origin: string, connect: string[]): string {
     `media-src ${site} data: blob:`,
     `connect-src ${[site, ...connect].join(" ")}`,
     `form-action ${site}`,
-    `frame-ancestors ${site}`,
+    `frame-ancestors ${[site, ...around].join(" ")}`,
     `base-uri ${site}`,
   ].join("; ");
 }
 
-/** `connect` is where the page may fetch from besides the site itself. */
-export function contentHeaders(origin: string, type: string, connect: string[] = []): Headers {
+/**
+ * `connect` is where the page may fetch from besides the site itself. `around` are the Decks in which the screen around
+ * the page may stand (accounts/decks.ts): a browser asks for all that is around a frame.
+ */
+export function contentHeaders(
+  origin: string,
+  type: string,
+  connect: string[] = [],
+  around: readonly string[] = [],
+): Headers {
   return new Headers({
     "content-type": type,
-    "content-security-policy": contentSecurityPolicy(origin, connect),
+    "content-security-policy": contentSecurityPolicy(origin, connect, around),
     // Requests from the opaque origin are cross-origin; the token in the path is the authorization.
     "access-control-allow-origin": "*",
     "x-content-type-options": "nosniff",

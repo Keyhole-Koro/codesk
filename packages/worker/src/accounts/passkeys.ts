@@ -16,6 +16,7 @@ import { atOrigin, isFormer, rpIdsOf } from "../core/env.ts";
 import { Refusal } from "../core/refusal.ts";
 import type { Work } from "../core/work.ts";
 import type { Ceremony } from "./ceremony.ts";
+import { decksOf } from "./decks.ts";
 import { signedOut } from "./session.ts";
 import {
   deletePasskey,
@@ -133,6 +134,8 @@ export async function verifyAuthentication(
     response,
     expectedChallenge: challenge,
     expectedOrigin: config.origin,
+    // The browser says so where the site stands in a frame: for the owner that may be a Deck, and for others nothing.
+    expectedTopOrigin: await decksOf(db, passkey.user_id),
     expectedRPID: rpIdsOf(config),
     credential: {
       ...credentialOf(passkey),

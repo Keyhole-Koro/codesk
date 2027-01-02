@@ -48,6 +48,8 @@ export interface AppEnv {
     nonce: string;
     /** Other origins of the site that a script of this page asks whether they are there. */
     reaches?: readonly string[];
+    /** The origins that may show this screen in a frame (accounts/decks.ts). Without one nobody may. */
+    framedBy?: readonly string[];
     /** Set where a script of our pages asks, which a refusal answers with JSON (core/refusal.ts). */
     forScript?: boolean;
   };
