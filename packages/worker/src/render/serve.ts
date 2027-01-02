@@ -4,8 +4,10 @@
  * of content.ts: the page stays in its sandbox also when somebody opens its address in a tab.
  */
 import type { VersionFile } from "@codesk/shared";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { openBeside, visibleTo } from "../access/access.ts";
+import { decksOf, isFramed } from "../accounts/decks.ts";
+import { currentViewer, NO_COUNTS } from "../accounts/session.ts";
 import { getUser } from "../accounts/store.ts";
 import type { AppEnv } from "../core/app.ts";
 import { utf8 } from "../core/encoding.ts";
@@ -42,10 +44,17 @@ const NOT_KEPT = { "cache-control": "no-store" };
 
 export const content = new Hono<AppEnv>();
 
+/** The Decks in which the screen around this frame may stand, for the one who has it open. */
+const decksAround = async (c: Context<AppEnv>, reader: string | undefined): Promise<string[]> =>
+  reader !== undefined && isFramed(c.req.header("sec-fetch-dest")) ? decksOf(c.var.work.db, reader) : [];
+
 // What draws the diagrams of our own screens belongs to no page. No token begins with "!".
-content.get("/!diagrams/frame.html", (c) =>
-  c.body(diagramsHtml(), { headers: contentHeaders(c.get("config").origin, HTML) }),
-);
+content.get("/!diagrams/frame.html", async (c) => {
+  const viewer = isFramed(c.req.header("sec-fetch-dest")) ? await currentViewer(c, { counts: NO_COUNTS }) : undefined;
+  return c.body(diagramsHtml(), {
+    headers: contentHeaders(c.get("config").origin, HTML, [], await decksAround(c, viewer?.userId)),
+  });
+});
 
 content.on(["GET", "HEAD"], "/:token/*", async (c) => {
   const work = c.get("work");
@@ -56,12 +65,14 @@ content.on(["GET", "HEAD"], "/:token/*", async (c) => {
   const kinds = (c.req.query("kinds") ?? "").split(",");
   const file = ourFile(work, shown, path, kinds) ?? pageFile(work, shown, path, token);
   const hosts = shown.version.allow_connect.map((host) => `https://${host}`);
-  const headers = contentHeaders(work.config.origin, file.type, [...hosts, ...(file.connect ?? [])]);
+  const connect = [...hosts, ...(file.connect ?? [])];
+  const around = await decksAround(c, named.reader);
+  const headers = contentHeaders(work.config.origin, file.type, connect, around);
   for (const [name, value] of Object.entries(file.headers ?? {})) headers.set(name, value);
   return new Response(c.req.method === "HEAD" ? null : await file.body(), { headers });
 });
 
-content.onError((error, c) => {
+content.onError(async (error, c) => {
   if (!(error instanceof Refusal)) throw error;
   const { status, message } = error;
   const { origin } = c.get("config");
@@ -70,7 +81,9 @@ content.onError((error, c) => {
   if (!["iframe", "document"].includes(whereto))
     return new Response(message, { status, headers: contentHeaders(origin, TEXT) });
   const says = refusedHtml(error, langOf(c.req.header("accept-language")), whereto === "iframe");
-  return new Response(says, { status, headers: contentHeaders(origin, HTML) });
+  // A frame whose address has run out says so, and the screen around it gets another one.
+  const claims = await signedContentClaims(c.env.CONTENT_TOKEN_SECRET, c.req.path.split("/")[2] ?? "");
+  return new Response(says, { status, headers: contentHeaders(origin, HTML, [], await decksAround(c, claims?.u)) });
 });
 
 /** What a token leads to. */

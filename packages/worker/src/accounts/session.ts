@@ -70,7 +70,7 @@ export const tagOf = async (csrf: string): Promise<string> => (await sha256Hex(c
 
 /** For the bell, for home and for the line at the top, on every screen. */
 const COUNTS = sql`${UNREAD} as unread, ${WAITING} as deciding, ${ALARMS} as alarms`;
-const NO_COUNTS = sql`0 as unread, 0 as deciding, null as alarms`;
+export const NO_COUNTS = sql`0 as unread, 0 as deciding, null as alarms`;
 
 /** The signed-in user. Removing a user deletes their sessions, so access ends at once. */
 export async function currentViewer(c: Context<AppEnv>, { counts = COUNTS } = {}): Promise<Viewer | undefined> {

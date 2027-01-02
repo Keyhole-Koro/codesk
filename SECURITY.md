@@ -29,6 +29,9 @@ The latest version gets fixes. A site is updated with `pnpm run deploy`, the com
   seconds. Like the script of a page, one can load libraries from the hosts that are allowed, and could tell these what it
   was given. Only the owner and their agents add or change one. Whoever is signed in can get its script, whatever project
   its page is in; behind a public link, only that of a kind in which the page is written.
+- **No other site** can show this one in a frame, where somebody could be made to press what they do not see. One exception
+  is the owner's own [Agent Deck](docs/issues.md#where-an-issue-is-worked-on): the address that one of the owner's paired
+  computers has named with `codesk issue deck`, behind https, and for the owner only. Nobody else is told these addresses.
 - **People** sign in with passkeys. The session's cookie is `HttpOnly`, `Secure` and `SameSite=Strict`; what changes
   something also has to come from the site and carry a token.
 - **Computers** sign each request with an Ed25519 key. A request is taken once, and only for five minutes.
